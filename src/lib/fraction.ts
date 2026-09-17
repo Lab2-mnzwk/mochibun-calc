@@ -20,7 +20,7 @@ export function gcd(a: bigint, b: bigint): bigint {
 /**
  * 最小公倍数（LCM: Least Common Multiple）を計算します。
  */
-export function lcm(a: bigint, b: bigint): bigint {
+function lcm(a: bigint, b: bigint): bigint {
   if (a === ZERO || b === ZERO) return ZERO;
   const absA = a < ZERO ? -a : a;
   const absB = b < ZERO ? -b : b;
@@ -428,3 +428,33 @@ export function sumDifference(fractions: Fraction[]): Fraction {
   const sum = sumFractions(fractions);
   return new Fraction(ONE, ONE).subtract(sum);
 }
+
+/**
+ * 引数の全分数の分母の最小公倍数を共通分母とし、各分数をその分母に通分した
+ * 新しい Fraction の配列を返します（イミュータブル。引数の Fraction は変更しません）。
+ * 返り値は約分されず、全要素で同一の分母になります。
+ *
+ * - 空配列を渡した場合は空配列を返します。
+ * - 要素が1つの場合はその分数と同値（同じ分子・分母）の新しいインスタンスを返します。
+ */
+export function toCommonDenominator(fractions: Fraction[]): Fraction[] {
+  if (fractions.length === 0) {
+    return [];
+  }
+  if (fractions.length === 1) {
+    return [fractions[0].clone()];
+  }
+
+  // 全分数の分母の最小公倍数を算出
+  let commonDen = fractions[0].denominator;
+  for (let i = 1; i < fractions.length; i++) {
+    commonDen = lcm(commonDen, fractions[i].denominator);
+  }
+
+  // 各分数を共通分母に通分
+  return fractions.map((f) => {
+    const factor = commonDen / f.denominator;
+    return new Fraction(f.numerator * factor, commonDen);
+  });
+}
+

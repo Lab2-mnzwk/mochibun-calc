@@ -2,26 +2,20 @@ import { describe, expect, it } from "vitest";
 import {
   Fraction,
   gcd,
-  lcm,
   parseFraction,
   sumDifference,
   sumFractions,
+  toCommonDenominator,
 } from "./fraction";
 
 const b = (n: number | string) => BigInt(n);
 
-describe("ユーティリティ関数（gcd, lcm, sumFractions）", () => {
+describe("ユーティリティ関数（gcd, sumFractions）", () => {
   it("gcd（最大公約数）が正しく計算できる", () => {
     expect(gcd(b(12), b(18))).toBe(b(6));
     expect(gcd(b(-12), b(18))).toBe(b(6));
     expect(gcd(b(7), b(13))).toBe(b(1));
     expect(gcd(b(0), b(5))).toBe(b(5));
-  });
-
-  it("lcm（最小公倍数）が正しく計算できる", () => {
-    expect(lcm(b(4), b(6))).toBe(b(12));
-    expect(lcm(b(3), b(5))).toBe(b(15));
-    expect(lcm(b(0), b(5))).toBe(b(0));
   });
 
   it("sumFractions で複数の分数の合計が計算できる", () => {
@@ -436,3 +430,106 @@ describe("sumDifference 関数", () => {
     expect(diff.denominator).toBe(b(1));
   });
 });
+
+describe("toCommonDenominator 関数", () => {
+  it("「3分の1」「6分の1」を共通分母6で「6分の2」「6分の1」に通分できる", () => {
+    const f1 = new Fraction(b(1), b(3));
+    const f2 = new Fraction(b(1), b(6));
+    const result = toCommonDenominator([f1, f2]);
+
+    expect(result).toHaveLength(2);
+    expect(result[0].numerator).toBe(b(2));
+    expect(result[0].denominator).toBe(b(6));
+    expect(result[0].toKotoba()).toBe("6分の2");
+
+    expect(result[1].numerator).toBe(b(1));
+    expect(result[1].denominator).toBe(b(6));
+    expect(result[1].toKotoba()).toBe("6分の1");
+  });
+
+  it("既に同じ分母のものは変化しないこと（通分後も同じ分母）", () => {
+    const f1 = new Fraction(b(1), b(5));
+    const f2 = new Fraction(b(3), b(5));
+    const f3 = new Fraction(b(4), b(5));
+    const result = toCommonDenominator([f1, f2, f3]);
+
+    expect(result).toHaveLength(3);
+    expect(result[0].numerator).toBe(b(1));
+    expect(result[0].denominator).toBe(b(5));
+    expect(result[1].numerator).toBe(b(3));
+    expect(result[1].denominator).toBe(b(5));
+    expect(result[2].numerator).toBe(b(4));
+    expect(result[2].denominator).toBe(b(5));
+  });
+
+  it("18桁級の分母同士（互いに素なもの）で分母が積になり、分子が正しく計算されること", () => {
+    const den1 = BigInt("100000000000000003");
+    const den2 = BigInt("100000000000000019");
+
+    const f1 = new Fraction(b(2), den1);
+    const f2 = new Fraction(b(3), den2);
+
+    const result = toCommonDenominator([f1, f2]);
+    const commonDen = den1 * den2;
+
+    expect(result).toHaveLength(2);
+    expect(result[0].numerator).toBe(b(2) * den2);
+    expect(result[0].denominator).toBe(commonDen);
+
+    expect(result[1].numerator).toBe(b(3) * den1);
+    expect(result[1].denominator).toBe(commonDen);
+
+    expect(result[0].equals(f1)).toBe(true);
+    expect(result[1].equals(f2)).toBe(true);
+  });
+
+  it("空配列を渡した場合は空配列を返す", () => {
+    const result = toCommonDenominator([]);
+    expect(result).toEqual([]);
+  });
+
+  it("要素が1つの場合はその分数と同値（同じ分子・分母）の新しいインスタンスを返す", () => {
+    const f = new Fraction(b(2), b(4));
+    const result = toCommonDenominator([f]);
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).not.toBe(f); // 新しいインスタンス
+    expect(result[0].numerator).toBe(b(2));
+    expect(result[0].denominator).toBe(b(4));
+    expect(result[0].equalsExact(f)).toBe(true);
+  });
+
+  it("引数の Fraction が変更されていないこと（イミュータブル）", () => {
+    const f1 = new Fraction(b(1), b(3));
+    const f2 = new Fraction(b(1), b(4));
+    const f3 = new Fraction(b(1), b(6));
+
+    const result = toCommonDenominator([f1, f2, f3]);
+
+    // 返り値は共通分母12に通分されている
+    expect(result[0].denominator).toBe(b(12));
+    expect(result[1].denominator).toBe(b(12));
+    expect(result[2].denominator).toBe(b(12));
+
+    // 引数のインスタンスは元のまま
+    expect(f1.numerator).toBe(b(1));
+    expect(f1.denominator).toBe(b(3));
+    expect(f2.numerator).toBe(b(1));
+    expect(f2.denominator).toBe(b(4));
+    expect(f3.numerator).toBe(b(1));
+    expect(f3.denominator).toBe(b(6));
+  });
+
+  it("3つ以上の異なる分母でも最小公倍数に通分できる", () => {
+    const f1 = new Fraction(b(1), b(2));
+    const f2 = new Fraction(b(1), b(3));
+    const f3 = new Fraction(b(1), b(4));
+
+    // LCM(2, 3, 4) = 12
+    const result = toCommonDenominator([f1, f2, f3]);
+    expect(result[0].toKotoba()).toBe("12分の6");
+    expect(result[1].toKotoba()).toBe("12分の4");
+    expect(result[2].toKotoba()).toBe("12分の3");
+  });
+});
+
