@@ -133,7 +133,7 @@ export default function MochibunChecker() {
     if (diff.numerator === BigInt(0)) {
       resultSummary = {
         sumKotoba,
-        sumReducedKotoba,
+        sumReducedKotoba: undefined,
         status: "equal",
         statusMessage: "合計は1です。",
       };
