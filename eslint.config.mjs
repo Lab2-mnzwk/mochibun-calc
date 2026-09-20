@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // pdf.js の実行時アセット（postinstall で生成）
+    "public/pdfjs/**",
   ]),
 ]);
 

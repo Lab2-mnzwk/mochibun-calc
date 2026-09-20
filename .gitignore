@@ -37,3 +37,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# pdf.js の実行時アセット（postinstall で生成）
+/public/pdfjs
+

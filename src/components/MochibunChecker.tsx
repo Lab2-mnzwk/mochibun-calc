@@ -7,11 +7,15 @@ import {
   sumDifference,
   toCommonDenominator,
 } from "@/lib/fraction";
+import RegistryImportPanel from "@/components/RegistryImportPanel";
+import { buildMochibunCsv, type CsvRow } from "@/lib/csv-export";
 
 interface MochibunRow {
   id: string;
   name: string;
   value: string;
+  /** 登記簿PDF取込時にのみ設定される参考値。手入力では設定しない */
+  address?: string;
 }
 
 interface ParsedRowResult {
@@ -49,13 +53,95 @@ export default function MochibunChecker() {
   };
 
   const removeRow = (id: string) => {
-    if (rows.length <= 1) return;
     setRows((prev) => prev.filter((row) => row.id !== id));
   };
 
   const clearAll = () => {
     if (window.confirm("すべての入力をクリアして初期状態に戻しますか？")) {
       setRows([createEmptyRow(), createEmptyRow()]);
+    }
+  };
+
+  const exportCsv = () => {
+    const csvRows: CsvRow[] = parsedRows
+      .filter((item) => item.status !== "empty")
+      .map((item) => {
+        const { row, status, fraction, errorMessage, commonFraction } = item;
+        const reduced = fraction?.toReduced();
+        const reducedKotoba =
+          fraction && reduced && !reduced.equalsExact(fraction)
+            ? reduced.toKotoba()
+            : undefined;
+
+        if (status === "valid") {
+          return {
+            name: row.name,
+            address: row.address,
+            rawValue: row.value,
+            reducedKotoba,
+            commonKotoba: commonFraction?.toKotoba(),
+            status: "valid",
+          };
+        } else {
+          return {
+            name: row.name,
+            address: row.address,
+            rawValue: row.value,
+            reducedKotoba,
+            commonKotoba: undefined,
+            status: "error",
+            errorMessage,
+          };
+        }
+      });
+
+    const summary = resultSummary
+      ? {
+          sumKotoba: resultSummary.sumKotoba,
+          statusMessage: resultSummary.statusMessage,
+        }
+      : undefined;
+
+    const csvString = buildMochibunCsv(csvRows, summary);
+    const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mochibun-kensan.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImport = (
+    importedRows: { name: string; value: string; address?: string }[]
+  ) => {
+    const isAllEmpty = rows.every(
+      (r) => r.name.trim() === "" && r.value.trim() === ""
+    );
+
+    // 既存の行と氏名・持分が完全に一致するものは、反映のやり直し等による
+    // 重複追加を避けるためスキップする（住所は一致判定に使わない）
+    const existingKeys = new Set(
+      rows.map((r) => `${r.name.trim()}\u0000${r.value.trim()}`)
+    );
+    const dedupedImportedRows = importedRows.filter(
+      (item) =>
+        !existingKeys.has(`${item.name.trim()}\u0000${item.value.trim()}`)
+    );
+
+    const newRows: MochibunRow[] = dedupedImportedRows.map((item) => ({
+      id: `row-${nextRowId++}`,
+      name: item.name,
+      value: item.value,
+      address: item.address,
+    }));
+
+    if (isAllEmpty) {
+      setRows(newRows.length > 0 ? newRows : [createEmptyRow(), createEmptyRow()]);
+    } else if (newRows.length > 0) {
+      setRows((prev) => [...prev, ...newRows]);
     }
   };
 
@@ -104,6 +190,9 @@ export default function MochibunChecker() {
 
   const hasInvalidRow = parsedRows.some((r) => r.status === "error");
   const hasValidRows = validFractions.length > 0;
+  const hasExistingRows = rows.some(
+    (r) => r.name.trim() !== "" || r.value.trim() !== ""
+  );
 
   // 検算結果の計算
   let resultSummary: {
@@ -186,6 +275,21 @@ export default function MochibunChecker() {
         </p>
       </section>
 
+      {/* 不動産登記事項証明書から読み込む */}
+      <section>
+        <details className="group rounded-lg border border-line bg-white p-3 shadow-xs [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer items-center justify-between text-sm font-semibold text-ink select-none hover:text-accent transition-colors">
+            <span>不動産登記事項証明書から読み込む</span>
+            <span className="text-xs text-ink-muted transition-transform group-open:rotate-180">
+              ▼
+            </span>
+          </summary>
+          <div className="mt-3 pt-3 border-t border-line">
+            <RegistryImportPanel onImport={handleImport} hasExistingRows={hasExistingRows} />
+          </div>
+        </details>
+      </section>
+
       {/* 2. 入力行の一覧 */}
       <section className="space-y-3">
         {parsedRows.map((item, index) => {
@@ -229,7 +333,6 @@ export default function MochibunChecker() {
                 <button
                   type="button"
                   onClick={() => removeRow(row.id)}
-                  disabled={rows.length <= 1}
                   className="shrink-0 px-3 py-1.5 text-sm font-medium rounded-md border border-line text-danger hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                   aria-label={`行 ${index + 1} を削除`}
                 >
@@ -241,6 +344,12 @@ export default function MochibunChecker() {
               {status === "error" && errorMessage && (
                 <div className="pl-0 sm:pl-8 text-xs text-danger font-medium">
                   {errorMessage}
+                </div>
+              )}
+
+              {row.address && (
+                <div className="pl-0 sm:pl-8 text-xs text-ink-muted break-all">
+                  住所（参考）：{row.address}
                 </div>
               )}
 
@@ -265,13 +374,24 @@ export default function MochibunChecker() {
 
       {/* 3. ボタンエリア */}
       <section className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={addRow}
-          className="inline-flex items-center justify-center rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-panel transition-colors"
-        >
-          ＋ 行を追加
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={addRow}
+            className="inline-flex items-center justify-center rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-panel transition-colors"
+          >
+            ＋ 行を追加
+          </button>
+
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={!hasValidRows && !hasInvalidRow}
+            className="inline-flex items-center justify-center rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-panel disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            CSVを書き出す
+          </button>
+        </div>
 
         <button
           type="button"
