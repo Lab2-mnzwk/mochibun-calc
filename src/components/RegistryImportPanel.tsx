@@ -188,7 +188,7 @@ export default function RegistryImportPanel({
           accept="application/pdf"
           onChange={handleFileChange}
           disabled={loading}
-          className="block w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-line file:text-xs file:font-medium file:bg-white file:text-ink hover:file:bg-zinc-50 file:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="block w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-line file:text-xs file:font-medium file:bg-surface file:text-ink hover:file:bg-panel file:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         />
       </div>
 
@@ -199,13 +199,13 @@ export default function RegistryImportPanel({
       )}
 
       {error && (
-        <div className="text-xs text-danger bg-red-50 p-3 rounded-md border border-red-200">
+        <div className="text-xs text-danger bg-danger-subtle p-3 rounded-md border border-danger-subtle-border">
           {error}
         </div>
       )}
 
       {noResult && (
-        <div className="text-xs text-ink-muted bg-white p-3 rounded-md border border-line space-y-2">
+        <div className="text-xs text-ink-muted bg-surface p-3 rounded-md border border-line space-y-2">
           <p>
             共有者の情報を検出できませんでした。書式が対応外か、テキストを含まないPDF（スキャン画像など）の可能性があります。
           </p>
@@ -214,7 +214,7 @@ export default function RegistryImportPanel({
               type="button"
               onClick={handleTryOcr}
               disabled={ocrLoading || !selectedFile}
-              className="inline-flex items-center justify-center rounded-md border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:bg-panel disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center justify-center rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-panel disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               スキャン画像として読み取りを試す（OCR）
             </button>
@@ -229,13 +229,13 @@ export default function RegistryImportPanel({
       )}
 
       {ocrError && (
-        <div className="text-xs text-danger bg-red-50 p-3 rounded-md border border-red-200">
+        <div className="text-xs text-danger bg-danger-subtle p-3 rounded-md border border-danger-subtle-border">
           {ocrError}
         </div>
       )}
 
       {ocrAttempted && !ocrLoading && !ocrError && ocrCandidates.length === 0 && (
-        <div className="text-xs text-ink-muted bg-white p-3 rounded-md border border-line">
+        <div className="text-xs text-ink-muted bg-surface p-3 rounded-md border border-line">
           OCRでも所有者・持分の情報を検出できませんでした。
         </div>
       )}
@@ -255,7 +255,7 @@ export default function RegistryImportPanel({
                   className={[
                     "flex items-start gap-3 p-3 rounded-md border text-xs cursor-pointer transition-colors",
                     isChecked
-                      ? "bg-white border-line shadow-xs"
+                      ? "bg-surface border-line shadow-xs"
                       : "bg-zinc-50/70 border-line/60 opacity-80",
                   ].join(" ")}
                 >
@@ -271,7 +271,7 @@ export default function RegistryImportPanel({
                         <span className="font-bold text-ink text-sm">
                           {owner.name}
                         </span>
-                        <span className="font-medium text-ink bg-zinc-100 px-2 py-0.5 rounded border border-line/60">
+                        <span className="font-medium text-ink bg-panel px-2 py-0.5 rounded border border-line/60">
                           {owner.shareText || "（持分表記なし）"}
                         </span>
                       </div>
@@ -283,8 +283,8 @@ export default function RegistryImportPanel({
                           className={[
                             "px-2 py-0.5 rounded font-medium",
                             owner.current
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-zinc-200 text-zinc-600",
+                              ? "bg-success text-success-fg"
+                              : "bg-neutral-strong text-ink-muted",
                           ].join(" ")}
                         >
                           {owner.current ? "現存と推定" : "移転済みと推定"}
@@ -343,7 +343,7 @@ export default function RegistryImportPanel({
                   className={[
                     "flex items-start gap-3 p-3 rounded-md border text-xs cursor-pointer transition-colors",
                     isChecked
-                      ? "bg-white border-line shadow-xs"
+                      ? "bg-surface border-line shadow-xs"
                       : "bg-zinc-50/70 border-line/60 opacity-80",
                   ].join(" ")}
                 >
@@ -359,10 +359,10 @@ export default function RegistryImportPanel({
                         <span className="font-bold text-ink text-sm">
                           {candidate.name}
                         </span>
-                        <span className="text-[10px] font-medium text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] font-medium text-warning-fg bg-warning px-1.5 py-0.5 rounded">
                           誤読の可能性あり・要確認
                         </span>
-                        <span className="font-medium text-ink bg-zinc-100 px-2 py-0.5 rounded border border-line/60">
+                        <span className="font-medium text-ink bg-panel px-2 py-0.5 rounded border border-line/60">
                           {candidate.shareText || "（持分表記なし）"}
                         </span>
                       </div>

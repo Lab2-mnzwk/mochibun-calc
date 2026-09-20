@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
   --color-ink: #1f2328;
   --color-ink-muted: #656d76;
   --color-line: #d0d7de;
@@ -8,16 +10,79 @@
   --color-accent: #0969da;
   --color-accent-strong: #0550ae;
   --color-danger: #cf222e;
+  --color-danger-subtle: #fef2f2;
+  --color-danger-subtle-border: #fecaca;
+  --color-success: #ecfdf3;
+  --color-success-border: #a7f0c4;
+  --color-success-fg: #036b41;
+  --color-warning: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-warning-fg: #92620a;
+  --color-over: #fff1f2;
+  --color-over-border: #fecdd3;
+  --color-over-fg: #9f1239;
+  --color-neutral-strong: #e4e4e7;
   --font-sans:
     system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
     "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0d1117;
+    --color-surface: #161b22;
+    --color-ink: #e6edf3;
+    --color-ink-muted: #848d97;
+    --color-line: #30363d;
+    --color-panel: #21262d;
+    --color-accent: #4493f8;
+    --color-accent-strong: #79c0ff;
+    --color-danger: #f85149;
+    --color-danger-subtle: #2d1618;
+    --color-danger-subtle-border: #5a2226;
+    --color-success: #0f2b1d;
+    --color-success-border: #1b4332;
+    --color-success-fg: #4ade80;
+    --color-warning: #2b2111;
+    --color-warning-border: #4d3c14;
+    --color-warning-fg: #fbbf24;
+    --color-over: #2d1215;
+    --color-over-border: #4d1f24;
+    --color-over-fg: #fb7185;
+    --color-neutral-strong: #30363d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0d1117;
+  --color-surface: #161b22;
+  --color-ink: #e6edf3;
+  --color-ink-muted: #848d97;
+  --color-line: #30363d;
+  --color-panel: #21262d;
+  --color-accent: #4493f8;
+  --color-accent-strong: #79c0ff;
+  --color-danger: #f85149;
+  --color-danger-subtle: #2d1618;
+  --color-danger-subtle-border: #5a2226;
+  --color-success: #0f2b1d;
+  --color-success-border: #1b4332;
+  --color-success-fg: #4ade80;
+  --color-warning: #2b2111;
+  --color-warning-border: #4d3c14;
+  --color-warning-fg: #fbbf24;
+  --color-over: #2d1215;
+  --color-over-border: #4d1f24;
+  --color-over-fg: #fb7185;
+  --color-neutral-strong: #30363d;
+}
+
 html {
   color: var(--color-ink);
-  background: #ffffff;
+  background: var(--color-bg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 body {

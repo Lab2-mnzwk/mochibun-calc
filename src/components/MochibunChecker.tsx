@@ -8,6 +8,7 @@ import {
   toCommonDenominator,
 } from "@/lib/fraction";
 import RegistryImportPanel from "@/components/RegistryImportPanel";
+import ThemeToggle from "@/components/ThemeToggle";
 import { buildMochibunCsv, type CsvRow } from "@/lib/csv-export";
 
 interface MochibunRow {
@@ -266,18 +267,21 @@ export default function MochibunChecker() {
   return (
     <div className="space-y-6">
       {/* 1. タイトルと説明 */}
-      <section>
-        <h1 className="text-xl font-bold tracking-tight text-ink">
-          持分の検算
-        </h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          共有持分を入力すると、合計が1になるかを検算します。
-        </p>
+      <section className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-ink">
+            持分の検算
+          </h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            共有持分を入力すると、合計が1になるかを検算します。
+          </p>
+        </div>
+        <ThemeToggle />
       </section>
 
       {/* 機能と使い方 */}
       <section>
-        <details className="group rounded-lg border border-line bg-white p-3 shadow-xs [&_summary::-webkit-details-marker]:hidden">
+        <details className="group rounded-lg border border-line bg-surface p-3 shadow-xs [&_summary::-webkit-details-marker]:hidden">
           <summary className="flex cursor-pointer items-center justify-between text-sm font-semibold text-ink select-none hover:text-accent transition-colors">
             <span>機能と使い方</span>
             <span className="text-xs text-ink-muted transition-transform group-open:rotate-180">
@@ -341,7 +345,7 @@ export default function MochibunChecker() {
 
       {/* 不動産登記事項証明書から読み込む */}
       <section>
-        <details className="group rounded-lg border border-line bg-white p-3 shadow-xs [&_summary::-webkit-details-marker]:hidden">
+        <details className="group rounded-lg border border-line bg-surface p-3 shadow-xs [&_summary::-webkit-details-marker]:hidden">
           <summary className="flex cursor-pointer items-center justify-between text-sm font-semibold text-ink select-none hover:text-accent transition-colors">
             <span>不動産登記事項証明書から読み込む</span>
             <span className="text-xs text-ink-muted transition-transform group-open:rotate-180">
@@ -366,7 +370,7 @@ export default function MochibunChecker() {
           return (
             <div
               key={row.id}
-              className="rounded-lg border border-line bg-white p-3 space-y-2 shadow-xs"
+              className="rounded-lg border border-line bg-surface p-3 space-y-2 shadow-xs"
             >
               <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
                 <span className="text-xs font-semibold text-ink-muted w-6 shrink-0">
@@ -397,7 +401,7 @@ export default function MochibunChecker() {
                 <button
                   type="button"
                   onClick={() => removeRow(row.id)}
-                  className="shrink-0 px-3 py-1.5 text-sm font-medium rounded-md border border-line text-danger hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                  className="shrink-0 px-3 py-1.5 text-sm font-medium rounded-md border border-line text-danger hover:bg-danger-subtle disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
                   aria-label={`行 ${index + 1} を削除`}
                 >
                   削除
@@ -442,7 +446,7 @@ export default function MochibunChecker() {
           <button
             type="button"
             onClick={addRow}
-            className="inline-flex items-center justify-center rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-panel transition-colors"
+            className="inline-flex items-center justify-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-panel transition-colors"
           >
             ＋ 行を追加
           </button>
@@ -451,7 +455,7 @@ export default function MochibunChecker() {
             type="button"
             onClick={exportCsv}
             disabled={!hasValidRows && !hasInvalidRow}
-            className="inline-flex items-center justify-center rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-panel disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center justify-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-panel disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             CSVをダウンロード
           </button>
@@ -472,10 +476,10 @@ export default function MochibunChecker() {
           className={[
             "rounded-lg border p-4 space-y-3",
             resultSummary.status === "equal"
-              ? "border-emerald-200 bg-emerald-50/70"
+              ? "border-success-border bg-success/70"
               : resultSummary.status === "under"
-              ? "border-amber-200 bg-amber-50/70"
-              : "border-rose-200 bg-rose-50/70",
+              ? "border-warning-border bg-warning/70"
+              : "border-over-border bg-over/70",
           ].join(" ")}
           aria-live="polite"
         >
@@ -492,10 +496,10 @@ export default function MochibunChecker() {
             className={[
               "text-base sm:text-lg font-bold tracking-tight",
               resultSummary.status === "equal"
-                ? "text-emerald-800"
+                ? "text-success-fg"
                 : resultSummary.status === "under"
-                ? "text-amber-800"
-                : "text-rose-800",
+                ? "text-warning-fg"
+                : "text-over-fg",
             ].join(" ")}
           >
             {resultSummary.statusMessage}
