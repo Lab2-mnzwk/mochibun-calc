@@ -275,6 +275,70 @@ export default function MochibunChecker() {
         </p>
       </section>
 
+      {/* 機能と使い方 */}
+      <section>
+        <details className="group rounded-lg border border-line bg-white p-3 shadow-xs [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer items-center justify-between text-sm font-semibold text-ink select-none hover:text-accent transition-colors">
+            <span>機能と使い方</span>
+            <span className="text-xs text-ink-muted transition-transform group-open:rotate-180">
+              ▼
+            </span>
+          </summary>
+          <div className="mt-3 pt-3 border-t border-line space-y-4 text-sm text-ink-muted">
+            <div>
+              <p className="font-semibold text-ink mb-1">何のためのツールか</p>
+              <p>
+                相続を何代か重ねた不動産では、共有持分が「1000分の333」のように細かく分かれ、
+                分母が十数桁に膨らむことがあります。このツールは分数を分数のまま（小数に直さずに）
+                計算するため、桁が大きくなっても誤差なく、全員分の持分が合計1になっているかを
+                検算できます。
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold text-ink mb-1">使い方</p>
+              <p>
+                ① 共有者名と持分を入力するか、登記事項証明書のPDFから読み込みます<br />
+                ② 合計が1になっているか、画面の表示で確認します<br />
+                ③ 必要に応じて、結果をCSVでダウンロードします
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold text-ink mb-1">持分の入力形式</p>
+              <p>
+                「3分の1」「1/3」のような表記のほか、全角の数字や「１／３」、「持分 3分の1」の
+                ような前置きにも対応しています。入力した表記はそのまま残り、自動で約分・整形は
+                しません（約分・通分した形は参考として別途表示します）。
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold text-ink mb-1">登記事項証明書からの読み込みについて</p>
+              <p>
+                PDFのテキストが読み取れる場合はそこから、読み取れない紙面スキャンのPDFの場合は
+                OCR（画像からの文字認識）で、共有者・持分の候補を抽出します。OCRでの抽出は誤読が
+                起こりうるため、候補には「誤読の可能性あり・要確認」の注記を付け、初期状態では
+                未選択にしています。抽出結果はあくまで候補であり、内容を確認したうえで反映して
+                ください。
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold text-ink mb-1">やらないこと</p>
+              <p>
+                相続分の算出や相続人の特定、権利関係の法的判断は行いません。入力・読み込みした
+                持分の合計を検算するだけのツールです。現存・移転済みの判定も参考情報であり、
+                最終的な確認は必ずご自身で行ってください。
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold text-ink mb-1">データの扱い</p>
+              <p>
+                入力・読み込んだ内容はすべてブラウザの中だけで処理され、サーバーへの送信や保存は
+                行いません。画面を閉じると内容は消えます。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+
       {/* 不動産登記事項証明書から読み込む */}
       <section>
         <details className="group rounded-lg border border-line bg-white p-3 shadow-xs [&_summary::-webkit-details-marker]:hidden">
