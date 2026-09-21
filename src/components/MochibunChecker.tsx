@@ -524,7 +524,8 @@ export default function MochibunChecker() {
         <p>
           このツールは入力された持分の合計を検算するだけで、相続分の算出や権利関係の判断は行いません。
         </p>
-        <p>
+        <p className="text-right">
+          © 2026{" "}
           <a
             href="https://lab-2.jp"
             target="_blank"
